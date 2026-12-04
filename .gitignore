@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+*.log
+
+# Model weights and other checkpoint contents (the directory itself is kept)
+/checkpoints/*
+!/checkpoints/.gitkeep
+*.pth
+*.safetensors
+*.ckpt
+
+# Dataset contents (the directory itself is kept)
+/datasets/*
+!/datasets/.gitkeep
+
+# Training artifacts
+/outputs/
+/logs/
+/vis/
+/runs/
+/work_dirs/

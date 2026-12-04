@@ -1,0 +1,96 @@
+data_root: ./datasets/ISPRS_Potsdam
+checkpoint_dir: ./checkpoints
+output_dir: ./outputs/potsdam
+
+backbone:
+  name: vitl16
+  checkpoint: ./checkpoints/dinov3_vitl16_pretrain_lvd1689m.pth
+
+input_norm: imagenet
+
+lora:
+  mode: ssd
+  rank_config: progressive_split
+  progressive_ranks_sem: [2, 4, 8]
+  progressive_ranks_str: [4, 8, 16]
+  target_modules: [qkv, fc1, fc2]
+  semantic_only: false
+  alpha_init: 1.0
+  structural_path_type: tcam_cov
+  tcam_base_path: multi_scale_dwconv
+  tcam_blocks: [1, 2, 3, 4, 5, 6, 7, 8]
+  tcam_gamma: 0.3
+  tcam_hidden_min: 8
+  lora_plus_lambda: 4.0
+
+layers_to_extract: [5, 12, 18, 24]
+patch_size: 16
+
+decoder:
+  type: mmdino
+  embed_dim: 256
+  adapter_out_channels: [256, 512, 1024, 1024]
+  decayed_lambda: 0.65
+  tap3_resize: depthwise_k3_s2
+  prn_output_stage: p2_only
+  prn_resize_mode: unified
+
+loss_type: soft_ce_plus_bdice_v2
+boundary_weight_type: ring_difference
+soft_ce_smooth: 0.05
+dice_smooth: 0.05
+dice_weight: 1.0
+bdice_v2_k_thin: 2
+bdice_v2_k_medium: 5
+bdice_v2_k_thick: 10
+bdice_v2_w_thin: 5.0
+bdice_v2_w_medium_thin: 2.0
+bdice_v2_w_thick_medium: 1.0
+bdice_v2_ramp_frac: 0.3
+bdice_v2_alpha: 3.0
+bdice_v2_a_min: 25
+bdice_v2_ema_beta: 0.9
+bdice_v2_ema_warmup_steps: 100
+bdice_v2_eps: 1.0e-6
+bdice_v2_k_main: 3
+
+dual_label: true
+
+warm_start: null
+warm_start_config:
+  load_decoder: false
+  prefer_ema: false
+  skip_prefixes: []
+
+ema:
+  enabled: true
+  decay: 0.9995
+  start_step: 1000
+
+num_classes: 6
+image_size: 512
+batch_size: 8
+grad_accum_steps: 1
+grad_clip_norm: 10.0
+epochs: 60
+lr: 1.0e-4
+weight_decay: 0.01
+warmup_iters: 500
+scheduler: cosine_anneal
+eta_min: 1.0e-7
+
+dataset_type: potsdam
+split_preset: mm_dino
+samples_per_tile: 100
+use_noBoundary_labels: true
+
+hflip: true
+vflip: true
+rotation: true
+resize_scale: [0.5, 2.0]
+
+seed: null
+seed_everything: true
+num_workers: 8
+fp16: true
+gpu_ids: [2]
